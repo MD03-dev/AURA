@@ -1,0 +1,11 @@
+[package]
+name = "aura-core"
+version = "0.1.0"
+edition = "2021"
+license = "UNLICENSED"
+description = "AURA core primitives - early standalone Rust module"
+
+[lib]
+name = "aura_core"
+path = "src/lib.rs"
+crate-type = ["rlib"]

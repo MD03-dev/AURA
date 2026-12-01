@@ -1,0 +1,87 @@
+AURA v0.1 — BAT DAU BANG TERMUX
+================================
+
+Luu y: Goi nay la source foundation v0.1. Chua phai toan bo cac module AURA trong ban dac ta. Chat AI, cau hinh provider/API key, luu lich su ma hoa, Agent Planner preview va Code Assistant da co source. Phone Control, Image/Video Engine, Voice, Plugin Store, Sandbox chay code va Cloud Sync chua duoc tich hop.
+
+A. CHUAN BI
+-----------
+1. Cai Termux tu F-Droid hoac GitHub chinh thuc. Tranh ban Termux Play Store cu.
+2. Tai file AURA-v0.1-source.zip vao dien thoai.
+3. Mo Termux, chay:
+
+   termux-setup-storage
+   pkg update -y && pkg upgrade -y
+   pkg install -y git curl wget unzip zip openjdk-21 android-sdk aapt2 d8 apksigner zipalign rust clang make
+
+B. GIAI NEN SOURCE
+------------------
+Neu file nam trong Downloads:
+
+   cp ~/storage/downloads/AURA-v0.1-source.zip ~/
+   cd ~
+   unzip AURA-v0.1-source.zip
+   cd AURA-v0.1
+
+Khong de project trong /sdcard de build; hay de trong thu muc home cua Termux (~).
+
+C. KIEM TRA MOI TRUONG
+----------------------
+   bash termux/check-env.sh
+   uname -m
+   java -version
+   command -v aapt2 zipalign apksigner
+
+Thiet bi ARM64 thuong hien `aarch64`.
+SDK can co platform android-36. Neu script bao thieu Android SDK Platform 36, co the dung Android Studio tren may tinh de build sau; khong nen ep cai cac goi SDK Linux x86 len Android ARM neu no khong chay.
+
+D. TEST RUST CORE
+-----------------
+   cd ~/AURA-v0.1/core/rust
+   cargo test
+   cd ~/AURA-v0.1
+
+Rust core hien la module doc lap, chua duoc link vao APK.
+
+E. THU BUILD APK DEBUG TREN TERMUX
+----------------------------------
+Chi thu neu Android SDK Platform 36 da co:
+
+   bash termux/build-debug.sh
+
+Neu thanh cong, APK nam tai:
+
+   dist/AURA-v0.1-debug.apk
+
+Dien thoai RAM thap co the bi Android dung tien trinh Gradle. Khi do de project nguyen trong Termux va doi sang build tren PC bang Android Studio.
+
+F. BUILD TREN MAY TINH KHI CO LAI
+---------------------------------
+1. Cai Android Studio ban stable moi.
+2. Cai Android SDK Platform 36 va Android SDK Build Tools 36.0.0.
+3. Giai nen project tren may tinh.
+4. Mo folder AURA-v0.1 bang Android Studio, cho Gradle Sync tai dependency.
+5. Chay `app` tren may Android that hoac emulator Android 10+.
+6. Kiem tra Settings -> chon provider -> nhap model ID va API key -> Save -> gui tin nhan test.
+7. Neu build/debug chay on, build release bang:
+
+   ./gradlew :app:assembleRelease --no-daemon
+
+G. TAO KHOA KY APK RELEASE
+--------------------------
+Chi tao khi da san sang phat hanh. Khoa nay phai duoc sao luu an toan, khong gui cho ai va khong commit len GitHub:
+
+   bash termux/create-signing-key.sh
+
+Sau khi co unsigned release APK va co cong cu zipalign/apksigner ARM64:
+
+   bash termux/sign-release.sh
+
+H. API KEY VA BAO MAT
+---------------------
+- Khong commit API key, file .jks, mat khau ky APK hoac local.properties.
+- API key duoc ma hoa bang AES/GCM + Android Keystore trong ung dung.
+- Chat duoc luu local va ma hoa trong v0.1.
+- Khi gui prompt, AURA gui noi dung can thiet den API provider duoc chon.
+- Model ID mau co the thay doi; hay doi thanh model ma tai khoan provider cua ban dang duoc phep dung.
+
+Tai lieu chi tiet: docs/TERMUX.md, docs/FEATURE_STATUS.md va docs/ARCHITECTURE.md.
