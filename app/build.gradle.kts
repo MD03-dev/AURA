@@ -5,7 +5,7 @@ plugins {
 
 android {
     namespace = "com.aura.app"
-    compileSdk = 36
+    compileSdk = 37
 
     defaultConfig {
         applicationId = "com.aura.app"
