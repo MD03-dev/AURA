@@ -1,0 +1,92 @@
+AURA v0.1.1 — BAT DAU BANG TERMUX
+================================
+
+Luu y: Goi nay la source foundation v0.1.1. Chua phai toan bo cac module AURA trong ban dac ta. Chat AI, cau hinh provider/API key, luu lich su ma hoa, Agent Planner preview va Code Assistant da co source. Phone Control, Image/Video Engine, Voice, Plugin Store, Sandbox chay code va Cloud Sync chua duoc tich hop.
+
+A. CHUAN BI
+-----------
+1. Cai Termux tu F-Droid hoac GitHub chinh thuc. Tranh ban Termux Play Store cu.
+2. Tai file AURA-v0.1.1-source.zip vao dien thoai.
+3. Mo Termux, chay:
+
+   termux-setup-storage
+   pkg update -y && pkg upgrade -y
+   pkg install -y git curl wget unzip zip coreutils
+   if [ "$(uname -m)" = "aarch64" ]; then
+       pkg install -y openjdk-21 rust clang make android-sdk aapt2 d8 apksigner zipalign
+   else
+       echo "Termux 32-bit: bo qua SDK/JDK va dung GitHub Actions de build APK"
+   fi
+
+B. GIAI NEN SOURCE
+------------------
+Neu file nam trong Downloads:
+
+   cp ~/storage/downloads/AURA-v0.1.1-source.zip ~/
+   cd ~
+   unzip AURA-v0.1.1-source.zip
+   cd AURA-v0.1
+
+Khong de project trong /sdcard de build; hay de trong thu muc home cua Termux (~).
+
+C. KIEM TRA MOI TRUONG
+----------------------
+   bash termux/check-env.sh
+   uname -m
+   java -version
+   command -v aapt2 zipalign apksigner
+
+Thiet bi Termux 64-bit thuong hien `aarch64`. Dien thoai hien tai tra ve `armv8l` va `armeabi-v7a`, nen dung build helper Termux; hay dung GitHub Actions. APK hien tai la ABI-neutral do chua co native `.so`.
+SDK can co platform android-36 neu build truc tiep tren may ARM64; khong nen ep cai cac goi SDK Linux x86 len Android ARM neu no khong chay.
+
+D. TEST RUST CORE
+-----------------
+   cd ~/AURA-v0.1/core/rust
+   cargo test
+   cd ~/AURA-v0.1
+
+Rust core hien la module doc lap, chua duoc link vao APK.
+
+E. BUILD APK DEBUG
+------------------
+May RMX3231 hien tai cua ban dang la Termux 32-bit (`armv8l`), vi vay dung GitHub Actions theo README.md. Chi thu build truc tiep trong Termux neu `uname -m` tra ve `aarch64` va Android SDK Platform 36 da co:
+
+   bash termux/build-debug.sh
+
+Neu thanh cong, APK nam tai:
+
+   dist/AURA-v0.1.1-universal-debug.apk
+
+Dien thoai RAM thap co the bi Android dung tien trinh Gradle. Dung GitHub Actions neu may khong du RAM/SDK/ABI; khong can build tren dien thoai.
+
+F. BUILD TREN GITHUB ACTIONS HOAC MAY TINH
+------------------------------------------
+1. Tao repository GitHub trong tai khoan cua ban.
+2. Dua thu muc AURA-v0.1 len repository va push nhanh `main` (xem README.md).
+3. Mo tab Actions, cho workflow `AURA Android CI` chay xong.
+4. Tai artifact `AURA-v0.1.1-universal-debug`, giai nen va cai APK tren Android 10+.
+5. Khi co PC, cai Android Studio, Android SDK Platform 36 va Build Tools 36.0.0; mo project va chay `app`.
+6. Kiem tra Settings -> chon provider -> nhap model ID va API key -> Save -> gui tin nhan test.
+7. Neu build/debug chay on, build release bang:
+
+   ./gradlew :app:assembleRelease --no-daemon
+
+G. TAO KHOA KY APK RELEASE
+--------------------------
+Chi tao khi da san sang phat hanh. Khoa nay phai duoc sao luu an toan, khong gui cho ai va khong commit len GitHub:
+
+   bash termux/create-signing-key.sh
+
+Sau khi co unsigned release APK va co cong cu zipalign/apksigner ARM64:
+
+   bash termux/sign-release.sh
+
+H. API KEY VA BAO MAT
+---------------------
+- Khong commit API key, file .jks, mat khau ky APK hoac local.properties.
+- API key duoc ma hoa bang AES/GCM + Android Keystore trong ung dung.
+- Chat duoc luu local va ma hoa trong v0.1.
+- Khi gui prompt, AURA gui noi dung can thiet den API provider duoc chon.
+- Model ID mau co the thay doi; hay doi thanh model ma tai khoan provider cua ban dang duoc phep dung.
+
+Tai lieu chi tiet: docs/TERMUX.md, docs/FEATURE_STATUS.md va docs/ARCHITECTURE.md.
