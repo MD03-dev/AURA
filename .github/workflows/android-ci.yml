@@ -29,7 +29,19 @@ jobs:
       - name: Install Android SDK packages
         run: |
           yes | sdkmanager --licenses >/dev/null 2>&1 || true
-          sdkmanager "platforms;android-37"
+          sdkmanager "platforms;android-37.0"
+
+          if [ ! -d "$ANDROID_HOME/platforms/android-37.0" ]; then
+            echo "ERROR: Android SDK 37.0 was not installed"
+            exit 1
+          fi
+
+          if [ ! -e "$ANDROID_HOME/platforms/android-37" ]; then
+            ln -s "$ANDROID_HOME/platforms/android-37.0" \
+                  "$ANDROID_HOME/platforms/android-37"
+          fi
+
+          ls -ld "$ANDROID_HOME/platforms/android-37"*
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '9.6.0'
