@@ -16,11 +16,7 @@ pub mod permissions {
         Deny,
     }
 
-    pub fn evaluate(
-        risk: ActionRisk,
-        user_confirmed: bool,
-        capability_granted: bool,
-    ) -> Decision {
+    pub fn evaluate(risk: ActionRisk, user_confirmed: bool, capability_granted: bool) -> Decision {
         if !capability_granted {
             return Decision::Deny;
         }
@@ -89,8 +85,8 @@ pub mod planner {
 
 #[cfg(test)]
 mod tests {
-    use super::permissions::{ActionRisk, Decision, evaluate};
-    use super::planner::{Step, validate_plan};
+    use super::permissions::{evaluate, ActionRisk, Decision};
+    use super::planner::{validate_plan, Step};
 
     #[test]
     fn sensitive_action_requires_confirmation() {
@@ -102,18 +98,12 @@ mod tests {
 
     #[test]
     fn missing_capability_is_denied() {
-        assert_eq!(
-            evaluate(ActionRisk::ReadOnly, true, false),
-            Decision::Deny
-        );
+        assert_eq!(evaluate(ActionRisk::ReadOnly, true, false), Decision::Deny);
     }
 
     #[test]
     fn sensitive_action_is_allowed_after_confirmation() {
-        assert_eq!(
-            evaluate(ActionRisk::Sensitive, true, true),
-            Decision::Allow
-        );
+        assert_eq!(evaluate(ActionRisk::Sensitive, true, true), Decision::Allow);
     }
 
     #[test]
